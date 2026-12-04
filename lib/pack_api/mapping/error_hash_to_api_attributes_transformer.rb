@@ -6,7 +6,7 @@ module PackAPI::Mapping
   # that should be present in the Error Hash in the API Result object.
   class ErrorHashToAPIAttributesTransformer < AbstractTransformer
     # `parent[0].child` for indexed collections; `parent.child` for has_one and for has_many without index_errors
-    NESTED_ATTRIBUTE_ERROR_KEY = /\A(?<parent>\w+)(?:\[(?<index>\d+)\])?\.(?<child>\w+)\z/
+    NESTED_ATTRIBUTE_ERROR_KEY = /\A\w+(?<index>\[\d+\])?\.(?<child>\w+)\z/
 
     def initialize(config)
       super
@@ -38,8 +38,7 @@ module PackAPI::Mapping
         if child_attribute_map_class
           child_api_attribute = api_attribute_for(child_attribute_map_class.config[:mappings], child_model_attribute)
         end
-        index = match_data[:index] ? "[#{match_data[:index]}]" : ""
-        "#{parent_api_attribute}#{index}.#{child_api_attribute}"
+        "#{parent_api_attribute}#{match_data[:index]}.#{child_api_attribute}"
       end
     end
 

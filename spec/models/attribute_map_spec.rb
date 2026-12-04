@@ -370,8 +370,7 @@ module PackAPI::Mapping
         end
       end
 
-      # has_one nested attributes, and has_many without index_errors, report child errors as `parent.child`
-      context 'with nested attribute errors without an index' do
+      context 'with attributes for has_one nested attributes' do
         it 'contains API attributes' do
           # given
           blog_post.errors.add(:'comments.txt', 'is required')
