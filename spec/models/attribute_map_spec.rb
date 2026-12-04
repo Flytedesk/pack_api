@@ -369,6 +369,17 @@ module PackAPI::Mapping
           expect(result['notes[0].text']).to eq(['is required'])
         end
       end
+
+      context 'with attributes for has_one nested attributes' do
+        it 'contains API attributes' do
+          # given
+          blog_post.errors.add(:'comments.txt', 'is required')
+          # when
+          result = attribute_map.attributes
+          # then
+          expect(result['notes.text']).to eq(['is required'])
+        end
+      end
     end
 
     context 'from nested error hash to API attributes' do

@@ -5,7 +5,8 @@ module PackAPI::Mapping
   # Specialized attribute transformer converting the attribute names in an ActiveRecord Error object to those
   # that should be present in the Error Hash in the API Result object.
   class ErrorHashToAPIAttributesTransformer < AbstractTransformer
-    NESTED_ATTRIBUTE_ERROR_KEY = /\A(?<parent>[\w_]+)\[(?<index>\d+)\]\.(?<child>[\w_]+)\z/
+    # `parent[0].child` for indexed collections; `parent.child` for has_one and for has_many without index_errors
+    NESTED_ATTRIBUTE_ERROR_KEY = /\A\w+(?<index>\[\d+\])?\.(?<child>\w+)\z/
 
     def initialize(config)
       super
@@ -37,7 +38,7 @@ module PackAPI::Mapping
         if child_attribute_map_class
           child_api_attribute = api_attribute_for(child_attribute_map_class.config[:mappings], child_model_attribute)
         end
-        "#{parent_api_attribute}[#{match_data[:index]}].#{child_api_attribute}"
+        "#{parent_api_attribute}#{match_data[:index]}.#{child_api_attribute}"
       end
     end
 
@@ -63,7 +64,9 @@ module PackAPI::Mapping
     end
 
     def nested_attributes_with_errors(parent_attribute)
-      data_source.attribute_names.select { |attribute| attribute.to_s.start_with?("#{parent_attribute}[") }
+      data_source.attribute_names.select do |attribute|
+        attribute.to_s.start_with?("#{parent_attribute}[", "#{parent_attribute}.")
+      end
     end
 
     def resource_association?(model_attribute)
